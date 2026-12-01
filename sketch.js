@@ -1,3 +1,4 @@
+
 // Arrays and object notation
 // zombie slayer
 // Ali Mohamed
@@ -24,37 +25,69 @@ let lastDamgeTime = 0;
 let maxZombies = 5; 
 let zombieSpawnDelay = 1000;
 let lastspawnTime = 0;
-
+let gameState = "menu";
 
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   playerX = width/2;
   playerY = height/2;
+  lastDamgeTime = millis();
+  lastspawnTime = millis();
 }
 
 function draw() {
   background(0);
-  showPlayer();
-  showingGun();
-  movingPlayer();
-  spawningZombies();
-  gettingDamge();
-  movingZombies();
-  displayingLives();
-  shoting();
-  checkingZombietDamage();
-  showingScore();
-  gameOver();
+
+  if (gameState === "menu") {
+    mainMenu();
+  }
+
+  if (gameState === "playing") {
+    showPlayer();
+    showingGun();
+    movingPlayer();
+    spawningZombies();
+    gettingDamge();
+    movingZombies();
+    displayingLives();
+    shoting();
+    checkingZombietDamage();
+    showingScore();
+    gameOver();
+  }
+}
+
+
+function mainMenu() {
+  rectMode(CENTER);
+
+  fill("green");
+  textSize(70);
+  textAlign(CENTER, CENTER);
+  text("ZOMBIE SLAYER", width / 2, height / 2 - 100);
+
+  fill("red");
+  rect(width / 2, height / 2, 220, 70);
+
+  fill("white");
+  textSize(30);
+  text("START GAME", width / 2, height / 2);
+
+  textSize(20);
+  text("WASD or ARROW KEYS to move", width / 2, height / 2 + 100);
+  text("CLICK to shoot zombies", width / 2, height / 2 + 135);
+
+  rectMode(CORNER);
 }
 
 
 //Functions
 
 function showPlayer(){
+  rectMode(CENTER);
   fill("red");
   rect(playerX, playerY, 40, 95);
-  rectMode(CENTER);
 }
 
 function movingPlayer(){
@@ -82,10 +115,11 @@ function spawningZombies(){
       h: random(40, 60)
     });
 
-    lastSpawnTime = millis();
+    lastspawnTime = millis();
   }
   for (let i = 0; i < zombie.length; i++) {
     fill("green");
+    rectMode(CENTER);
     rect(zombie[i].x, zombie[i].y, zombie[i].w, zombie[i].h);
   }
 }
@@ -123,7 +157,8 @@ function movingZombies() {
 function displayingLives(){
   fill("white");
   textSize(25);
-  text("lives: " + lives, 20, 30);
+  textAlign(LEFT, TOP);
+  text("Lives: " + lives, 20, 20);
 }
 
 
@@ -147,14 +182,50 @@ function shoting() {
   }
 }
 
-function mousePressed() {
-  let angle = atan2(mouseY - playerY, mouseX - playerX);
 
-  bullets.push({
-    x: playerX + cos(angle) * 50,
-    y: playerY + sin(angle) * 50,
-    angle: angle
-  });
+function mousePressed() {
+
+  if (gameState === "menu") {
+    if (mouseX > width / 2 - 110 &&
+        mouseX < width / 2 + 110 &&
+        mouseY > height / 2 - 35 &&
+        mouseY < height / 2 + 35) {
+
+      resetGame();
+      gameState = "playing";
+    }
+  }
+
+  else if (gameState === "playing" && lives <= 0) {
+
+    // Main menu button
+    if (mouseX > width / 2 - 110 &&
+        mouseX < width / 2 + 110 &&
+        mouseY > height / 2 - 30 &&
+        mouseY < height / 2 + 30) {
+
+      gameState = "menu";
+    }
+
+    // Restart button
+    else if (mouseX > width / 2 - 110 &&
+             mouseX < width / 2 + 110 &&
+             mouseY > height / 2 + 60 &&
+             mouseY < height / 2 + 120) {
+
+      restartGame();
+    }
+  }
+
+  else if (gameState === "playing") {
+    let angle = atan2(mouseY - playerY, mouseX - playerX);
+
+    bullets.push({
+      x: playerX + cos(angle) * 50,
+      y: playerY + sin(angle) * 50,
+      angle: angle
+    });
+  }
 }
 
 function checkingZombietDamage() {
@@ -182,16 +253,56 @@ function checkingZombietDamage() {
 function showingScore() {
   fill("white");
   textSize(25);
+  textAlign(LEFT, TOP);
   text("Score: " + score, 20, 60);
 }
+
 
 function gameOver(){
   if (lives <= 0) {
     background("black");
-    fill("red");
-    textSize(80);
+
+    rectMode(CENTER);
     textAlign(CENTER, CENTER);
-    text("GAME OVER", width / 2, height / 2);
-    noLoop();
-  } 
+
+    fill("red");
+    textSize(70);
+    text("GAME OVER", width / 2, height / 2 - 120);
+
+    // Main menu button
+    fill("blue");
+    rect(width / 2, height / 2, 220, 60);
+
+    fill("white");
+    textSize(25);
+    text("MAIN MENU", width / 2, height / 2);
+
+    // Restart button
+    fill("green");
+    rect(width / 2, height / 2 + 90, 220, 60);
+
+    fill("white");
+    text("RESTART", width / 2, height / 2 + 90);
+
+    rectMode(CORNER);
+  }
+}
+
+function resetGame() {
+  lives = 3;
+  score = 0;
+
+  zombie = [];
+  bullets = [];
+
+  playerX = width / 2;
+  playerY = height / 2;
+
+  lastspawnTime = millis();
+  lastDamgeTime = millis();
+}
+
+function restartGame() {
+  resetGame();
+  gameState = "playing";
 }
