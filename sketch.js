@@ -1,4 +1,3 @@
-
 // Arrays and object notation
 // zombie slayer
 // Ali Mohamed
@@ -12,24 +11,27 @@
 
 
 //Veriables
-let playerX, playerY;
+let playerX, playerY, bulletSound, zombieDeath, gameOverSound;
 let zombie = [];
 let bullets = [];
 let bulletSpeed = 8;
 let playerSpeed = 5;
-let lives = 3;
+let lives = 0;
 let score = 0;
 let playerdamge = false; 
-const DAMGECOOLDOWN = 850;
+const DAMGECOOLDOWN = 500;
 let lastDamgeTime = 0;
 let maxZombies = 5; 
-let zombieSpawnDelay = 1000;
+let zombieSpawnDelay = 850;
 let lastspawnTime = 0;
 let gameState = "menu";
 
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
+  bulletSound = await loadSound('SHOOT011.mp3');
+  zombieDeath = await loadSound('Death.wav');
+  gameOverSound = await loadSound('game-over-1.wav');
   playerX = width/2;
   playerY = height/2;
   lastDamgeTime = millis();
@@ -38,7 +40,7 @@ async function setup() {
 
 function draw() {
   background(0);
-
+  cursor(CROSS);
   if (gameState === "menu") {
     mainMenu();
   }
@@ -219,7 +221,7 @@ function mousePressed() {
 
   else if (gameState === "playing") {
     let angle = atan2(mouseY - playerY, mouseX - playerX);
-
+    bulletSound.play();
     bullets.push({
       x: playerX + cos(angle) * 50,
       y: playerY + sin(angle) * 50,
@@ -244,6 +246,7 @@ function checkingZombietDamage() {
         score += 1;
         zombie.splice(j, 1);
         bullets.splice(i, 1);
+        zombieDeath.play();
         break;
       }
     }
@@ -261,6 +264,7 @@ function showingScore() {
 function gameOver(){
   if (lives <= 0) {
     background("black");
+    gameOverSound.play();
 
     rectMode(CENTER);
     textAlign(CENTER, CENTER);
@@ -289,7 +293,7 @@ function gameOver(){
 }
 
 function resetGame() {
-  lives = 3;
+  lives = 5;
   score = 0;
 
   zombie = [];
